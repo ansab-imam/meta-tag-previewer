@@ -1,0 +1,15 @@
+{
+  "name": "meta-tag-previewer",
+  "version": "1.0.0",
+  "description": "Preview how a page looks in Google and on social media, check its meta tags and copy a ready-to-paste block.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ansab-imam/meta-tag-previewer.git"
+  },
+  "author": "ansab-imam",
+  "license": "MIT"
+}

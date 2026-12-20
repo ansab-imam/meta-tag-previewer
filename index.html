@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meta Tag Previewer</title>
+  <meta name="description" content="Preview how a page looks in Google and on social media, check its meta tags and copy a ready-to-paste block.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Meta Tag Previewer</h1>
+    <p>See how a page will look in Google and when it is shared, fix the problems, then copy the tags. Everything runs in your browser.</p>
+  </header>
+
+  <main class="layout">
+    <div class="column">
+      <form id="meta-form" class="panel" novalidate>
+        <section aria-labelledby="paste-heading">
+          <h2 id="paste-heading">Start from an existing page <span class="optional">optional</span></h2>
+          <label class="field"><span>Page HTML</span><textarea id="headHtml" rows="3" spellcheck="false" placeholder="Paste the &lt;head&gt; of a page (right-click the page, View source)"></textarea></label>
+          <div class="copy-row">
+            <button type="button" class="btn btn-ghost" id="import">Read tags</button>
+          </div>
+          <p id="import-status" class="status muted" role="status"></p>
+        </section>
+
+        <section aria-labelledby="page-heading">
+          <h2 id="page-heading">Page</h2>
+          <div class="grid">
+            <label class="field wide"><span>Title</span><input id="title" type="text" aria-describedby="title-count"><small id="title-count"></small></label>
+            <label class="field wide"><span>Meta description</span><textarea id="description" rows="3" aria-describedby="description-count"></textarea><small id="description-count"></small></label>
+            <label class="field wide"><span>Page URL</span><input id="url" type="text" inputmode="url" placeholder="https://example.com/page"></label>
+            <label class="field"><span>Site name <span class="optional">optional</span></span><input id="siteName" type="text"></label>
+            <label class="field"><span>Page type</span><input id="ogType" type="text" list="og-types" placeholder="website"></label>
+            <datalist id="og-types"><option value="website"></option><option value="article"></option><option value="profile"></option></datalist>
+          </div>
+        </section>
+
+        <section aria-labelledby="share-heading">
+          <h2 id="share-heading">Sharing</h2>
+          <div class="grid">
+            <label class="field wide"><span>Share image URL</span><input id="image" type="text" inputmode="url" placeholder="https://example.com/share.png"><small>A 1200 × 630 px JPG or PNG is a safe choice.</small></label>
+            <label class="check-field wide"><input id="loadImage" type="checkbox"><span>Load the image in the previews <small>This fetches it from the site that hosts it.</small></span></label>
+            <label class="field"><span>Image alt text</span><input id="imageAlt" type="text"></label>
+            <label class="field"><span>X card type</span>
+              <select id="twitterCard">
+                <option value="summary_large_image">Large image</option>
+                <option value="summary">Small image</option>
+                <option value="">Not set</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <details id="overrides">
+            <summary>Different text when shared <span class="optional">optional</span></summary>
+            <p class="muted">Leave these empty to reuse the title, description and image above.</p>
+            <div class="grid">
+              <label class="field wide"><span>Social title (og:title)</span><input id="ogTitle" type="text"></label>
+              <label class="field wide"><span>Social description (og:description)</span><textarea id="ogDescription" rows="2"></textarea></label>
+              <label class="field wide"><span>X title</span><input id="twitterTitle" type="text"></label>
+              <label class="field wide"><span>X description</span><textarea id="twitterDescription" rows="2"></textarea></label>
+              <label class="field wide"><span>X image URL</span><input id="twitterImage" type="text" inputmode="url"></label>
+            </div>
+          </details>
+        </section>
+
+        <div class="actions copy-row">
+          <button type="button" class="btn btn-ghost" id="reset">Reset</button>
+          <button type="button" class="btn btn-ghost" id="clear">Clear all</button>
+        </div>
+      </form>
+
+      <div class="panel">
+        <div class="section-head">
+          <h2 id="tags-heading">Meta tags</h2>
+          <button type="button" class="btn" id="copy">Copy tags</button>
+        </div>
+        <pre id="tags" tabindex="0" role="region" aria-labelledby="tags-heading"></pre>
+        <p id="copy-status" class="status muted" role="status">Paste these inside the &lt;head&gt; of the page, replacing the old ones.</p>
+      </div>
+    </div>
+
+    <aside class="panel results" aria-label="Checks and previews">
+      <section aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Checks</h2>
+        <ul id="checks" class="checks" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="google-heading">
+        <h3 id="google-heading">Google result</h3>
+        <div class="card google">
+          <div class="g-site">
+            <span class="g-icon" id="g-icon" aria-hidden="true"></span>
+            <span class="g-names"><span id="g-name"></span><span id="g-crumb" class="g-crumb"></span></span>
+          </div>
+          <p id="g-title" class="g-title"></p>
+          <p id="g-desc" class="g-desc"></p>
+        </div>
+        <p id="g-cut" class="cut" hidden>Cut from the title: <s id="g-cut-text"></s></p>
+      </section>
+
+      <section aria-labelledby="x-heading">
+        <h3 id="x-heading">X post</h3>
+        <div id="x-large">
+          <div class="x-large">
+            <div class="shot" data-image="x"></div>
+            <p id="x-title" class="x-title"></p>
+          </div>
+          <p id="x-from" class="x-from"></p>
+        </div>
+        <div id="x-small" class="card x-small">
+          <div class="shot" data-image="x"></div>
+          <div class="body">
+            <p class="domain" id="xs-domain"></p>
+            <p class="clamp-1" id="xs-title"></p>
+            <p class="domain clamp-2" id="xs-desc"></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="li-heading">
+        <h3 id="li-heading">LinkedIn post</h3>
+        <div class="card">
+          <div class="shot" data-image="social"></div>
+          <div class="body">
+            <p class="card-title clamp-2" data-text="title"></p>
+            <p class="domain" data-text="domain"></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="fb-heading">
+        <h3 id="fb-heading">Facebook post</h3>
+        <div class="card fb">
+          <div class="shot" data-image="social"></div>
+          <div class="body">
+            <p class="domain upper" data-text="domain"></p>
+            <p class="card-title clamp-2" data-text="title"></p>
+            <p class="domain clamp-1" data-text="description"></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="wa-heading">
+        <h3 id="wa-heading">WhatsApp message</h3>
+        <div class="wa">
+          <div class="wa-card">
+            <div class="shot" data-image="social"></div>
+            <div class="body">
+              <p class="card-title clamp-2" data-text="title"></p>
+              <p class="domain clamp-2" data-text="description"></p>
+              <p class="domain" data-text="domain"></p>
+            </div>
+          </div>
+          <p class="wa-link" id="wa-link"></p>
+        </div>
+      </section>
+      <p class="muted">Close approximations. Each site changes its layout from time to time and by device.</p>
+    </aside>
+  </main>
+
+  <script src="metatags.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
